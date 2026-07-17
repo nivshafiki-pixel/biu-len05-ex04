@@ -1,0 +1,16 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.lot
+*.lof
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+
+# OS
+Thumbs.db
+.DS_Store

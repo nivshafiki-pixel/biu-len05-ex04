@@ -1,0 +1,236 @@
+% ===================== CHAPTER: IMPLEMENTATION =====================
+\chapter{פרטי המימוש}
+\label{ch:impl}
+
+פרק זה מתאר את המימוש הטכני של שתי המערכות. הוא נועד לאפשר שחזור, ולהמחיש
+את ההפרדה בין השכבות שתוארה בפרק \ref{ch:comm}.
+
+\hebrewsection{מבנה הפרויקט: שרשרת התרגום}
+
+\begin{pythonbox}
+translation-chain/
+|-- .claude/skills/
+|   |-- translate-en-fr/SKILL.md
+|   |-- translate-fr-he/SKILL.md
+|   `-- translate-he-en/SKILL.md
+|-- src/
+|   |-- orchestrator.py      # ניהול השרשרת
+|   |-- similarity.py        # חישוב מרחק קוסינוס
+|   `-- run_chain.py         # נקודת כניסה
+`-- data/
+    |-- input_sentences.json
+    `-- results/
+\end{pythonbox}
+
+\hebrewsection{אנטומיה של \en{Skill}}
+
+כל \en{Skill} הוא קובץ \en{Markdown} עם כותרת \en{YAML}. המבנה שנבחר כלל
+חמישה חלקים: תפקיד, כללים מחייבים, פורמט קלט, פורמט פלט, ודוגמאות. להלן
+תמצית ה-\en{Skill} הראשון בשרשרת:
+
+\begin{pythonbox}
+---
+name: translate-en-fr
+description: מתרגם משפט מאנגלית לצרפתית, כחלק משרשרת
+  "טלפון שבור" רב-סוכנית.
+---
+
+## כללים מחייבים
+1. תרגם רק את המשפט שניתן לך - ללא הסברים.
+2. שמור על הטון והרישום של המקור.
+3. אם המשפט מכיל ניב, תרגם אותו מילולית,
+   לא לפי המשמעות התרבותית המקבילה.
+4. פלט: משפט צרפתי יחיד, ותו לא.
+\end{pythonbox}
+
+\begin{notebox}
+שורת ה-\en{description} אינה נוחות בלבד --- היא המנגנון שעל פיו הסוכן
+בוחר \en{Skill}. מכיוון שחלון ההקשר מוגבל, הסוכן סורק את שורות התיאור
+בלבד ובוחר את המתאים. תיאור עמום פירושו \en{Skill} שלא ייבחר לעולם.
+\end{notebox}
+
+\hebrewsection{האורקסטרטור}
+
+האורקסטרטור מגדיר את השרשרת כרשימה סדורה, וקורא ל-\en{Claude Code CLI}
+פעם אחת לכל חוליה:
+
+\begin{pythonbox}
+CHAIN = [
+    ("translate-en-fr", "English -> French"),
+    ("translate-fr-he", "French -> Hebrew"),
+    ("translate-he-en", "Hebrew -> English"),
+]
+
+def run_chain(original_sentence):
+    steps = []
+    current_text = original_sentence
+    for skill_name, description in CHAIN:
+        translated = call_claude_with_skill(
+            skill_name, current_text)
+        steps.append({
+            "skill": skill_name,
+            "input": current_text,
+            "output": translated,
+        })
+        current_text = translated
+    return {
+        "original": original_sentence,
+        "final": current_text,
+        "steps": steps,
+    }
+\end{pythonbox}
+
+שמירת \en{steps} אינה מקרית. היא שאפשרה לגלות את תקלת הקידוד שתוארה בפרק
+\ref{ch:case1}: ללא תיעוד שלבי הביניים, התוצאה הסופית נראתה תקינה
+לחלוטין.
+
+\hebrewsection{מדידת הדמיון}
+
+\begin{pythonbox}
+from sentence_transformers import SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+
+_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
+
+def compute_similarity(sentence_a, sentence_b):
+    model = _get_model()
+    embeddings = model.encode([sentence_a, sentence_b])
+    sim = cosine_similarity(
+        [embeddings[0]], [embeddings[1]])[0][0]
+    return {
+        "cosine_similarity": round(float(sim), 4),
+        "cosine_distance": round(1 - float(sim), 4),
+    }
+\end{pythonbox}
+
+טעינת המודל מתבצעת פעם אחת בלבד (\en{lazy loading}), משום שטעינה חוזרת
+של מודל בגודל 470 מגה-בייט לכל השוואה הייתה מכפילה את זמן הריצה.
+
+\hebrewsection{מבנה הפרויקט: סוכן \en{Gmail}}
+
+\begin{pythonbox}
+gmail-calendar-agent/
+|-- .claude/skills/
+|   |-- scan-gmail/SKILL.md
+|   |-- parse-meeting-request/SKILL.md
+|   `-- manage-calendar/SKILL.md
+|-- src/
+|   |-- authenticate.py      # אימות OAuth חד-פעמי
+|   |-- gmail_client.py      # קריאה ושליחה
+|   |-- calendar_client.py   # זמינות ויצירת אירוע
+|   |-- orchestrator.py      # ניהול הזרימה
+|   `-- main.py              # נקודת כניסה
+|-- credentials/             # לא ב-git
+`-- data/results/
+\end{pythonbox}
+
+\hebrewsection{אבטחת סודות}
+
+תיקיית \en{credentials/} נוספה ל-\en{.gitignore} \emph{לפני} ה-\en{commit}
+הראשון, ולא אחריו. סדר זה מהותי: קובץ שנכנס פעם אחת להיסטוריית \en{git}
+נותר בה גם לאחר מחיקתו.
+
+\begin{pythonbox}
+venv/
+__pycache__/
+*.pyc
+credentials/
+.env
+token.json
+\end{pythonbox}
+
+\begin{warningbox}
+שלושה ערכים סודיים נדרשים לחיבור בין מחשבים: \en{API Key},
+\en{Client ID}, ו-\en{Token}. אף אחד מהם לא נכנס לקוד או להיסטוריית
+הגרסאות. אימות התקינות בוצע בפועל: פקודת \en{git status} הריצה לפני כל
+\en{commit} ווידאה שתיקיית ההרשאות אינה מופיעה כלל.
+\end{warningbox}
+
+\hebrewsection{אימות \en{OAuth}}
+
+\begin{pythonbox}
+SCOPES = [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar",
+]
+
+def main():
+    creds = None
+    if os.path.exists(TOKEN_PATH):
+        creds = Credentials.from_authorized_user_file(
+            TOKEN_PATH, SCOPES)
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(
+                CREDENTIALS_PATH, SCOPES)
+            creds = flow.run_local_server(port=0)
+        with open(TOKEN_PATH, "w") as token_file:
+            token_file.write(creds.to_json())
+\end{pythonbox}
+
+התהליך חד-פעמי: הוא פותח דפדפן, מבקש הרשאה, ושומר \en{token.json}
+לשימוש חוזר. ההרשאות נבחרו במינימום הנדרש --- קריאה ושליחת דואר, וגישה
+ליומן --- בהתאם לעקרון ההרשאה המצומצמת.
+
+\hebrewsection{טיפול באזורי זמן}
+
+בדיקת הזמינות נכשלה תחילה בשגיאת \en{400 Bad Request}. הסיבה:
+\en{Google Calendar API} דורש חותמת זמן הכוללת היסט מפורש מ-\en{UTC},
+בעוד ש-\en{datetime.now()} מייצר זמן ``נאיבי'' ללא מידע כזה.
+
+\begin{pythonbox}
+ISRAEL_TZ = timezone(timedelta(hours=3))
+
+tomorrow = datetime.now(ISRAEL_TZ) + timedelta(days=1)
+start = tomorrow.replace(hour=14, minute=0, second=0)
+start_iso = start.isoformat()
+# "2026-07-17T14:00:00+03:00"  <-- valid
+# "2026-07-17T14:00:00"        <-- rejected
+\end{pythonbox}
+
+\hebrewsection{חילוץ גוף ההודעה}
+
+מייל אינו טקסט פשוט. מבנהו עשוי להיות רב-חלקי (\en{multipart}), עם גרסת
+\en{HTML} וגרסת טקסט זו לצד זו, ולעיתים בקינון עמוק. החילוץ דרש מעבר
+רקורסיבי:
+
+\begin{pythonbox}
+def _extract_body(payload):
+    if "parts" in payload:
+        for part in payload["parts"]:
+            if part.get("mimeType") == "text/plain":
+                data = part["body"].get("data", "")
+                if data:
+                    return base64.urlsafe_b64decode(
+                        data).decode("utf-8", errors="replace")
+        for part in payload["parts"]:
+            if "parts" in part:
+                result = _extract_body(part)
+                if result:
+                    return result
+        return ""
+    data = payload.get("body", {}).get("data", "")
+    if data:
+        return base64.urlsafe_b64decode(
+            data).decode("utf-8", errors="replace")
+    return ""
+\end{pythonbox}
+
+\hebrewsection{כלי דיבוג: הרצת מייל בודד}
+
+לאחר שנתקלנו ב-\en{timeouts} בהרצות מלאות, נוסף דגל המאפשר לבודד מייל
+יחיד לפי מזהה:
+
+\begin{pythonbox}
+python main.py                          # DRY RUN, כל המיילים
+python main.py --send                   # LIVE
+python main.py --only <message_id>      # מייל בודד, DRY RUN
+python main.py --only <id> --send       # מייל בודד, LIVE
+\end{pythonbox}
+
+כלי זה לא נועד מראש --- הוא נולד מן הצורך. ודווקא הוא שאפשר לגלות את
+אי-הדטרמיניזם: רק משום שניתן היה להריץ את אותו מייל פעמיים ברצף, התגלה
+שהתוצאה משתנה.

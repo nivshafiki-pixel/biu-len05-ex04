@@ -1,0 +1,84 @@
+% =====================================================================
+% ארכיטקטורת סוכני AI: מתיאוריה למימוש
+% Niv Shafiki | biu-len05 | ex04
+% Compile with: lualatex main.tex  (run twice for TOC)
+% =====================================================================
+\documentclass{hebrew-academic-template}
+
+\begin{document}
+
+% ===================== TITLE PAGE =====================
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+
+{\Huge\bfseries ארכיטקטורת סוכני \en{AI}: מתיאוריה למימוש\par}
+\vspace{0.8cm}
+{\Large מחקר מקרה של שתי מערכות רב-סוכניות\par}
+
+\vspace{2.5cm}
+
+{\large ניב שפיקי\par}
+\vspace{0.5cm}
+{\large קבוצה: \en{biu-len05}\par}
+\vspace{0.3cm}
+{\large תרגיל \en{ex04}\par}
+
+\vspace{2.5cm}
+
+{\large מערכות בינה מלאכותית מתקדמות:\par}
+{\large מבוא ל-\en{LLMs}, סוכנים וריבוי סוכנים\par}
+\vspace{0.5cm}
+{\large אוניברסיטת בר-אילן\par}
+
+\vfill
+{\large יולי 2026\par}
+\end{titlepage}
+
+\input{abstract_intro}
+\input{ch_background}
+\input{ch_comm}
+\input{ch_case1}
+\input{ch_case2}
+\input{ch_implementation}
+\input{ch_analysis}
+\input{ch_latex}
+\input{ch_limits_summary}
+
+% ===================== BIBLIOGRAPHY =====================
+\entoc{References}
+\begin{thebibliography}{99}
+
+\bibitem{vaswani2017}
+A. Vaswani \en{et al.}, ``\en{Attention is all you need}'', \en{Advances in Neural Information Processing Systems}, 2017, \en{pp}. 5998--6008.
+
+\bibitem{lewis2020}
+P. Lewis \en{et al.}, ``\en{Retrieval-augmented generation for knowledge-intensive NLP tasks}'', \en{Advances in Neural Information Processing Systems}, \en{vol}. 33, 2020, \en{pp}. 9459--9474.
+
+\bibitem{anthropic2024mcp}
+\en{Anthropic}, ``\en{Introducing the Model Context Protocol}'', \en{Nov}. 2024. [\en{Online}]. \en{Available}: \en{https://www.anthropic.com/news/model-context-protocol}
+
+\bibitem{hou2025mcp}
+X. Hou, Y. Zhao, S. Wang, \en{and} H. Wang, ``\en{Model context protocol (MCP): Landscape, security threats, and future research directions}'', \en{arXiv preprint arXiv:2503.23278}, 2025.
+
+\bibitem{liu2024lost}
+N. F. Liu \en{et al.}, ``\en{Lost in the middle: How language models use long contexts}'', \en{Transactions of the Association for Computational Linguistics}, \en{vol}. 12, 2024, \en{pp}. 157--173.
+
+\bibitem{reimers2019}
+N. Reimers \en{and} I. Gurevych, ``\en{Sentence-BERT: Sentence embeddings using Siamese BERT-networks}'', \en{in Proc. EMNLP-IJCNLP}, 2019, \en{pp}. 3982--3992.
+
+\bibitem{anthropic2024skills}
+\en{Anthropic}, ``\en{Claude Agent Skills documentation}'', 2024. [\en{Online}]. \en{Available}: \en{https://docs.claude.com/}
+
+\bibitem{zhang2025orchestra}
+W. Zhang \en{et al.}, ``\en{AgentOrchestra: A hierarchical multi-agent framework for complex task solving}'', \en{arXiv preprint}, 2025.
+
+\bibitem{google2020oauth}
+\en{Google}, ``\en{Using OAuth 2.0 to access Google APIs}'', 2024. [\en{Online}]. \en{Available}: \en{https://developers.google.com/identity/protocols/oauth2}
+
+\bibitem{lamport1994}
+L. Lamport, \en{LaTeX: A Document Preparation System}, 2\en{nd ed}. \en{Addison-Wesley}, 1994.
+
+\end{thebibliography}
+
+\end{document}

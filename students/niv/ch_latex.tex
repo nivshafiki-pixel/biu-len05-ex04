@@ -1,0 +1,151 @@
+% ===================== CHAPTER: LATEX / CLS =====================
+\chapter{הפקת המסמך: \en{LaTeX} וארכיטקטורת \en{CLS}}
+\label{ch:latex}
+
+מסמך זה הופק ב-\en{LuaLaTeX} עם קובץ \en{CLS} מותאם. פרק זה מתעד את
+התהליך --- לא כנספח טכני, אלא משום שהוא ממחיש בדיוק את אותו עקרון שנבחן
+בשני מחקרי המקרה: היכן נמצא הקושי, ואיך מתקנים אותו נכון.
+
+\hebrewsection{מדוע \en{LaTeX} ולא \en{Word}}
+
+מודלי שפה מתקשים בהרכבה אמינה של פורמטים בינאריים סגורים. קובץ
+\en{.docx} הוא למעשה ארכיון \en{XML}, וניסיון לייצר אותו ישירות נוטה
+לשבור את המבנה. \en{LaTeX}, לעומת זאת, הוא טקסט. סוכן יכול לכתוב אותו,
+לקרוא אותו, ולערוך אותו --- ללא ממשק גרפי.
+
+\begin{fancytable}{השוואת פורמטים מבחינת עבודת סוכן}{lll}
+\mixedcell{פורמט} & \mixedcell{סוג} & \mixedcell{התאמה לסוכן} \\
+\midrule
+\mixedcell{\en{.txt}} & \mixedcell{טקסט שטוח} & \mixedcell{מלאה, אך ללא עיצוב} \\
+\mixedcell{\en{.md}} & \mixedcell{טקסט מסומן} & \mixedcell{מלאה, עיצוב מוגבל} \\
+\mixedcell{\en{.tex}} & \mixedcell{טקסט מסומן} & \mixedcell{מלאה, עיצוב מלא} \\
+\mixedcell{\en{.docx}} & \mixedcell{\en{XML} סגור} & \mixedcell{חלקית, שביר} \\
+\mixedcell{\en{.pdf}} & \mixedcell{פלט} & \mixedcell{להפצה, לא לעריכה} \\
+\end{fancytable}
+
+\hebrewsection{מדוע \en{LuaLaTeX}}
+
+קיימים מספר מהדרים. \en{LuaLaTeX} נבחר בשל תמיכה מלאה ב-\en{Unicode},
+טיפול נכון בטקסט דו-כיווני, ותמיכה בפונטים מודרניים של מערכת ההפעלה ---
+שלושתם קריטיים לעבודה בעברית.
+
+\hebrewsection{מהו קובץ \en{CLS}}
+
+קובץ \en{.cls} מגדיר את ``התנהגות'' המסמך: עיצוב, פקודות מותאמות, וכללי
+הצגה. יתרונו המרכזי אינו אסתטי אלא מבני --- הוא מאפשר שכל שלושת חברי
+הקבוצה יעבדו מעל אותה תשתית, וכל תיקון בו משפיע על כל המסמכים בבת אחת.
+
+\begin{fancytable}{פקודות מותאמות שהוגדרו ב-\en{CLS}}{ll}
+\mixedcell{פקודה} & \mixedcell{תפקיד} \\
+\midrule
+\mixedcell{\en{\textbackslash en\{...\}}} & \mixedcell{טקסט אנגלי בתוך עברית} \\
+\mixedcell{\en{\textbackslash hebrewsection\{...\}}} & \mixedcell{כותרת סעיף בעברית} \\
+\mixedcell{\en{\textbackslash hebfoot\{...\}}} & \mixedcell{הערת שוליים עברית} \\
+\mixedcell{\en{\textbackslash entoc\{...\}}} & \mixedcell{ערך אנגלי בתוכן העניינים} \\
+\mixedcell{\en{\textbackslash mixedcell\{...\}}} & \mixedcell{תא טבלה דו-לשוני} \\
+\mixedcell{\en{fancytable}} & \mixedcell{טבלה מעוצבת עם כותרת} \\
+\mixedcell{\en{pythonbox}} & \mixedcell{תיבת קוד בכיוון \en{LTR}} \\
+\mixedcell{\en{notebox} / \en{warningbox}} & \mixedcell{תיבות הערה ואזהרה} \\
+\end{fancytable}
+
+\hebrewsection{ארבע תקלות ותיקונן}
+
+בניית ה-\en{CLS} התגלתה כתהליך איטרטיבי. ארבע תקלות נפרדות התגלו רק
+בקומפילציה בפועל --- אף אחת מהן לא הייתה צפויה מראש.
+
+\subsection{תקלה 1: ספרות ופיסוק חסרים}
+
+הקומפילציה הראשונה הניבה מאות אזהרות מסוג
+\en{``Missing character: There is no 1''}. הסיבה: פונטים עבריים ייעודיים
+אינם כוללים בהכרח ספרות ופיסוק לטיניים.
+
+הפתרון היה מנגנון \en{fallback} ברמת המנוע:
+
+\begin{pythonbox}
+\directlua{
+    luaotfload.add_fallback("hebrewfallback", {
+        "Arial:script=latn;",
+    })
+}
+\setmainfont{David}[RawFeature={fallback=hebrewfallback}]
+\end{pythonbox}
+
+\subsection{תקלה 2: טבלאות הפוכות}
+
+תאי הטבלה נכתבו הפוך אות-אות: ``שיטה'' הוצג כ``הטיש''. הניסיון הראשון
+לתקן --- שימוש ב-\en{\textbackslash setRTLtable} --- נכשל בשגיאת
+\en{``Undefined control sequence''}.
+
+\begin{notebox}
+תגלית: הפקודות \en{\textbackslash beginL} ו-\en{\textbackslash setRTLtable},
+המופיעות במדריכים רבים, שייכות ל-\en{XeLaTeX}. תחת \en{LuaLaTeX} טוען
+\en{polyglossia} מנוע אחר לגמרי --- \en{luabidi} --- עם \en{API} שונה.
+מקור מדריך אינו ערובה להתאמה למנוע.
+\end{notebox}
+
+הפתרון: עטיפת כל תא ב-\en{\textbackslash RLE} (\en{Right-to-Left
+Embedding}), דרך הפקודה \en{\textbackslash mixedcell}:
+
+\begin{pythonbox}
+\newcommand{\mixedcell}[1]{\RLE{#1}}
+\end{pythonbox}
+
+\subsection{תקלה 3: קוד הפוך}
+
+בלוקי קוד ירשו את כיווניות ה-\en{RTL} של המסמך, ו-\en{def hello():} הוצג
+הפוך. הפתרון: כפיית \en{LTR} בתוך סביבת הקוד.
+
+\begin{pythonbox}
+\lstnewenvironment{pythonbox}
+    {\lstset{style=pythonstyle}\LTR}
+    {\endLTR}
+\end{pythonbox}
+
+\subsection{תקלה 4: מספרי סעיפים הפוכים}
+
+הסעיף ``2.1'' הוצג כ``1.2''. הסיבה עדינה: הנקודה היא תו ``נייטרלי''
+מבחינת אלגוריתם ה-\en{BiDi}, ולכן הוא מסדר מחדש את הספרות סביבה בהקשר
+\en{RTL}.
+
+\begin{pythonbox}
+\renewcommand{\thesection}{%
+    \LRE{\thechapter.\arabic{section}}}
+\end{pythonbox}
+
+\hebrewsection{העיקרון: תיקון בתשתית, לא בפלט}
+
+לכל ארבע התקלות היה פתרון ``מהיר'' בגוף המסמך: לכתוב את המילים הפוכות
+ידנית, לוותר על מספור אוטומטי. כל אחד מהם היה עובד --- ומסתיר את הלקח.
+
+\begin{warningbox}
+עקרון הרפרודוקטיביות גורס: לעולם אל תתקן את הבעיה ישירות בפלט. עדכן את
+ה-\en{CLS} או את ה-\en{Skill}, והרץ מחדש. תיקון ישיר פותר מופע אחד;
+תיקון בתשתית מבטיח שהבעיה לא תחזור --- לא במסמך זה, ולא במסמכי שאר חברי
+הקבוצה.
+\end{warningbox}
+
+זהו בדיוק אותו עקרון שהנחה את מנגנון ה-\en{DRY RUN} בפרק \ref{ch:case2}:
+המעבר מתהליך אקראי-הסתברותי למסלול עבודה דטרמיניסטי, שניתן למעקב, ביקורת
+ושכפול.
+
+\hebrewsection{נוהל עבודה רפטביליטי}
+
+התהליך שהתגבש בפועל:
+
+\begin{enumerate}
+\item הרץ את המהדר.
+\item גלה את הבעיה --- מן הלוג, מן ה-\en{PDF}, או מצילום מסך.
+\item הצג את הבעיה לסוכן --- אך אל תתקן אותה מיד.
+\item בקש הסבר והצעת פתרון.
+\item בדוק: האם הבעיה בשפה טבעית, או בתשתית טכנית?
+\item אם בשפה טבעית --- עדכן את ה-\en{Skill}.
+\item אם בתשתית --- עדכן את ה-\en{CLS}.
+\item הרץ מחדש עם התשתית המעודכנת.
+\end{enumerate}
+
+\begin{notebox}
+אימות אמפירי: כדי לוודא שהתיקונים אכן פעלו --- ולא רק ``נראו'' תקינים ---
+בוצעה בדיקת \en{OCR} על ה-\en{PDF} המהודר. שיטה זו קוראת פיקסלים בפועל,
+ולכן חסינה מפני ארטיפקטים של חילוץ טקסט. היא זו שאישרה סופית שהטבלאות
+תוקנו.
+\end{notebox}
