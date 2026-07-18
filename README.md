@@ -1,4 +1,4 @@
-# biu-len05 — ex04: מסמכי PDF אקדמיים ב-LaTeX/LuaLaTeX
+﻿# biu-len05 — ex04: מסמך PDF אקדמי ב-LaTeX/LuaLaTeX
 
 **קבוצה:** biu-len05 | **תרגיל:** ex04
 **קורס:** מערכות בינה מלאכותית מתקדמות: מבוא ל-LLMs, סוכנים וריבוי סוכנים
@@ -6,35 +6,11 @@
 ---
 
 ## 1. מבנה הריפו
-
-```
-biu-len05-ex04/
-├── common/
-│   └── hebrew-academic-template.cls   # CLS משותף לכל חברי הקבוצה
-├── students/
-│   ├── niv/
-│   │   ├── main.tex                   # מסמך ראשי
-│   │   ├── abstract_intro.tex         # תקציר + מבוא
-│   │   ├── ch_background.tex          # רקע תיאורטי
-│   │   ├── ch_comm.tex                # API / Skill / MCP
-│   │   ├── ch_case1.tex               # מחקר מקרה: שרשרת תרגום
-│   │   ├── ch_case2.tex               # מחקר מקרה: סוכן Gmail
-│   │   ├── ch_implementation.tex      # פרטי מימוש
-│   │   ├── ch_analysis.tex            # ניתוח משווה
-│   │   ├── ch_latex.tex               # תיעוד ה-CLS
-│   │   ├── ch_limits_summary.tex      # מגבלות + סיכום
-│   │   ├── images/
-│   │   └── main.pdf                   # פלט סופי (31 עמ')
-│   ├── student2/
-│   └── student3/
-├── PRD.md / PLAN.md / TODO.md
-└── README.md
-```
-
 ## 2. הרצה
 
 ```powershell
-cd students\niv
+cd pdf
+copy ..\common\hebrew-academic-template.cls .
 lualatex main.tex
 lualatex main.tex   # פעם שנייה — לתוכן העניינים והפניות
 ```
