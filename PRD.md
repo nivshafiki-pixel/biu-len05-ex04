@@ -16,7 +16,7 @@
 
 ## 3. היקף (Scope)
 
-### בתוך ההיקף (לחלקו של ניב):
+### בתוך ההיקף:
 - מסמך .tex יחיד, לפחות 30 עמודים בעברית-אנגלית מעורב
 - נושא: ארכיטקטורת סוכני AI - מתיאוריה (L05-L07) למימוש (ex02, ex03 כ-case studies)
 - קובץ CLS מותאם אישית (משותף לקבוצה)
@@ -32,12 +32,12 @@
 
 biu-len05-ex04/
 - common/hebrew-academic-template.cls
-- students/niv/main.tex, images/, main.pdf
+- pdf/main.tex, images/, main.pdf
 - students/student2/
 - students/student3/
 - PRD.md, PLAN.md, TODO.md, README.md
 
-## 5. תוכן המסמך (חלקו של ניב) - מתווה ראשוני
+## 5. תוכן המסמך - מתווה
 
 1. תקציר (Abstract)
 2. מבוא - למה ארכיטקטורת סוכנים חשובה
